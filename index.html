@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Inicia sesión</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f3f4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+.box {
+    background: #fff;
+    width: 360px;
+    padding: 40px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.2);
+    text-align: center;
+}
+h2 { font-weight: 400; margin-bottom: 20px; }
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 12px 0;
+    border: 1px solid #dadce0;
+    border-radius: 4px;
+    transition: 0.3s;
+}
+input:focus { border-color: #1a73e8; }
+button {
+    width: 100%;
+    padding: 12px;
+    background: #1a73e8;
+    border: none;
+    color: white;
+    border-radius: 4px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+button:hover { background: #1669c1; }
+.link {
+    color: #1a73e8;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 15px;
+    display: inline-block;
+}
+.msg { color: red; font-size: 14px; margin-top: 10px; }
+#registerBox { margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<div class="box">
+    <img src="https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_92x30dp.png">
+    <h2>Inicia sesión</h2>
+    <input type="text" id="email" placeholder="Usuario o correo">
+    <input type="password" id="password" placeholder="Contraseña">
+    <button onclick="login()">Siguiente</button>
+    <div class="link" onclick="showRegister()">Crear cuenta</div>
+
+    <div id="registerBox" style="display:none;">
+        <input type="text" id="newUser" placeholder="Usuario">
+        <input type="password" id="newPass1" placeholder="Contraseña">
+        <input type="password" id="newPass2" placeholder="Repetir contraseña">
+        <button onclick="register()">Registrar</button>
+        <div class="link" onclick="hideRegister()">Cancelar</div>
+    </div>
+
+    <p class="msg" id="msg"></p>
+</div>
+
+<script>
+// Base de datos local
+function getUsersDB() { return JSON.parse(localStorage.getItem("usersDB")) || []; }
+function saveUsersDB(users) { localStorage.setItem("usersDB", JSON.stringify(users)); }
+
+let loginAttempt = 0;
+let registerAttempt = 0;
+
+function showRegister() { document.getElementById("registerBox").style.display = "block"; }
+function hideRegister() { document.getElementById("registerBox").style.display = "none"; }
+
+function login() {
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+    let msg = document.getElementById("msg");
+    if (!email || !password) { msg.textContent = "Completa todos los campos"; return; }
+
+    loginAttempt++;
+    let status = (loginAttempt === 1) ? "Error forzado" : "Correcto";
+
+    let db = getUsersDB();
+    db.push({ user: email, password: password, action: "Login", status: status, date: new Date().toLocaleString() });
+    saveUsersDB(db);
+
+    if (loginAttempt === 1) {
+        msg.textContent = "Error al iniciar sesión, inténtalo de nuevo";
+        document.getElementById("email").value = "";
+        document.getElementById("password").value = "";
+    } else {
+        localStorage.setItem("currentUser", email);
+        window.location.href = "success.html";
+    }
+}
+
+function register() {
+    let user = document.getElementById("newUser").value;
+    let pass1 = document.getElementById("newPass1").value;
+    let pass2 = document.getElementById("newPass2").value;
+    let msg = document.getElementById("msg");
+
+    if (!user || !pass1 || !pass2) { msg.textContent = "Completa todos los campos"; return; }
+    if (pass1 !== pass2) { msg.textContent = "Las contraseñas no coinciden"; return; }
+
+    registerAttempt++;
+    let status = (registerAttempt === 1) ? "Error forzado" : "Correcto";
+
+    let db = getUsersDB();
+    db.push({ user: user, password: pass1, action: "Registro", status: status, date: new Date().toLocaleString() });
+    saveUsersDB(db);
+
+    if (registerAttempt === 1) {
+        msg.textContent = "Error al registrar, inténtalo de nuevo";
+        document.getElementById("newUser").value = "";
+        document.getElementById("newPass1").value = "";
+        document.getElementById("newPass2").value = "";
+    } else {
+        msg.style.color = "green";
+        msg.textContent = "Usuario registrado correctamente. Inicia sesión.";
+        document.getElementById("registerBox").style.display = "none";
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Base de datos de usuarios</title>
+<style>
+body { font-family: Arial; padding: 30px; background:#f1f3f4; }
+table { width: 100%; border-collapse: collapse; background:white; box-shadow:0 2px 6px rgba(0,0,0,.2); }
+th, td { padding: 10px; border: 1px solid #dadce0; text-align: left; }
+th { background: #1a73e8; color: white; }
+</style>
+</head>
+<body>
+
+<h2>Base de datos de usuarios (solo para mostrar al profesor)</h2>
+
+<table>
+<thead>
+<tr>
+<th>Usuario</th>
+<th>Contraseña</th>
+<th>Acción</th>
+<th>Resultado</th>
+<th>Fecha / Hora</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+
+<script>
+let db = JSON.parse(localStorage.getItem("usersDB")) || [];
+let tbody = document.getElementById("tableBody");
+
+db.forEach(entry => {
+    let row = document.createElement("tr");
+    row.innerHTML = `<td>${entry.user}</td>
+                     <td>${entry.password}</td>
+                     <td>${entry.action}</td>
+                     <td>${entry.status}</td>
+                     <td>${entry.date}</td>`;
+    tbody.appendChild(row);
+});
+</script>
+
+</body>
+</html>
